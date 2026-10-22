@@ -1,13 +1,13 @@
 # Stage 1: Build the application using Maven and Java 21
-FROM eclipse-temurin:21-jdk-alpine AS build
+FROM maven:3.9-eclipse-temurin-21-alpine AS build
 WORKDIR /app
 
-# Copy Maven wrapper and pom.xml first to cache dependencies
+# Copy pom.xml and source files
 COPY pom.xml .
 COPY src ./src
 
-# Build clean production package
-RUN ./mvnw clean package -DskipTests
+# Build clean production package using standard maven
+RUN mvn clean package -DskipTests
 
 # Stage 2: Run the application on a lightweight runtime image
 FROM eclipse-temurin:21-jre-alpine
