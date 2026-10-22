@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Academic &amp; Event Calendar | Brilliance School</title></head>
+<body><main>
+    <section class="page-hero compact">
+        <div class="wrap">
+            <p class="eyebrow">ACADEMIC &amp; CO-CURRICULAR SCHEDULE</p>
+            <h1>Interactive event<br><em>calendar.</em></h1>
+            <p>Upcoming school events, public holidays, examination schedules, and parent-teacher meetings.</p>
+        </div>
+    </section>
+
+    <section class="container py-5">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+            <div class="d-flex flex-wrap gap-2">
+                <a th:href="@{/calendar}"
+                   class="btn btn-sm"
+                   th:classappend="${selectedType == null} ? 'btn-primary' : 'btn-outline-secondary'">All Events</a>
+                <a th:each="t : ${eventTypes}"
+                   th:href="@{/calendar(type=${t})}"
+                   class="btn btn-sm"
+                   th:classappend="${selectedType == t} ? 'btn-primary' : 'btn-outline-secondary'"
+                   th:text="${t}">EXAM</a>
+            </div>
+            <div class="d-flex align-items-center gap-2">
+                <input type="search" id="calendarSearchInput" class="form-control form-control-sm"
+                       placeholder="Filter by title, date, or venue..." style="min-width: 240px;"
+                       oninput="const q = this.value.toLowerCase(); document.querySelectorAll('[data-event-card]').forEach(el => { el.style.display = el.textContent.toLowerCase().includes(q) ? '' : 'none'; });">
+                <a sec:authorize="hasRole('ADMIN')" th:href="@{/admin/dashboard#calendar-section}" class="btn btn-sm btn-warning fw-semibold">
+                    + Manage Calendar
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-6" th:each="ev : ${events}" data-event-card>
+                <article class="card h-100 shadow-sm border-0 p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="badge"
+                              th:classappend="${ev.eventType.name() == 'HOLIDAY'} ? 'bg-danger' : (${ev.eventType.name() == 'EXAM'} ? 'bg-warning text-dark' : 'bg-primary')"
+                              th:text="${ev.eventType}">EVENT</span>
+                        <span class="badge bg-light text-dark border" th:text="${'Audience: ' + ev.targetAudience}">Audience: ALL</span>
+                    </div>
+                    <h2 class="h5 fw-bold mb-1" th:text="${ev.title}">Event Title</h2>
+                    <p class="small fw-semibold text-primary mb-2">
+                        📅 <span th:text="${#temporals.format(ev.eventDate, 'dd MMM yyyy')}">01 Nov 2026</span>
+                        <span th:if="${ev.endDate != null and !ev.endDate.equals(ev.eventDate)}"
+                              th:text="${' – ' + #temporals.format(ev.endDate, 'dd MMM yyyy')}"></span>
+                        &nbsp;•&nbsp; 📍 <span th:text="${ev.location}">Main Campus, Penukonda</span>
+                    </p>
+                    <p class="text-muted mb-0" th:text="${ev.description}">Event description...</p>
+                </article>
+            </div>
+
+            <div class="col-12" th:if="${#lists.isEmpty(events)}">
+                <div class="alert alert-light border text-center py-4">
+                    No events scheduled for the selected category.
+                </div>
+            </div>
+        </div>
+    </section>
+</main></body></html>

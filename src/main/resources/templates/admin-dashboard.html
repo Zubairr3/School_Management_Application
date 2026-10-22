@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Admin &amp; Principal Dashboard | Brilliance School</title></head>
+<body><main>
+    <div class="container py-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+            <div>
+                <p class="text-uppercase small fw-bold text-warning mb-1">PRINCIPAL &amp; ADMINISTRATION PORTAL</p>
+                <h1 class="h3 fw-bold mb-1">Principal &amp; Administration Workspace</h1>
+                <p class="text-muted mb-0">Manage student records, fee ledgers, circular notices, event calendar, campus gallery, inquiries, and role-based accounts.</p>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+                <a href="#inbox" class="btn btn-outline-secondary btn-sm">Inquiries (<span th:text="${unreadCount}">0</span>)</a>
+                <a href="#students-section" class="btn btn-outline-secondary btn-sm">Students</a>
+                <a href="#notices-section" class="btn btn-outline-secondary btn-sm">Notices</a>
+                <a href="#calendar-section" class="btn btn-outline-secondary btn-sm">Calendar</a>
+                <a href="#gallery-section" class="btn btn-outline-secondary btn-sm">Gallery</a>
+                <a href="#accounts-section" class="btn btn-outline-secondary btn-sm">Accounts</a>
+            </div>
+        </div>
+
+        <!-- Flash Alerts -->
+        <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+            <span th:text="${successMessage}"></span>
+        </div>
+        <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+            <span th:text="${errorMessage}"></span>
+        </div>
+
+        <!-- 1. STUDENTS, FEE LEDGER, EXAM MARKS & PASSWORD RESET SECTION -->
+        <section id="students-section" class="card shadow-sm border-0 mb-5">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h2 class="h5 fw-bold mb-0">Students, Fee Ledger &amp; Password Management</h2>
+                <span class="badge bg-primary" th:text="${#lists.size(students) + ' Enrolled'}">1 Enrolled</span>
+            </div>
+            <div class="card-body">
+                <details class="mb-4 border rounded p-3 bg-light">
+                    <summary class="fw-bold text-primary" style="cursor: pointer;">+ Enroll New Student Account &amp; Record</summary>
+                    <form th:action="@{/admin/students/enroll}" th:object="${studentForm}" method="post" class="row g-3 mt-2">
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Admission No. (BHS-YYYY-NNN)</label>
+                            <input type="text" th:field="*{admissionNumber}" class="form-control form-control-sm" placeholder="BHS-2026-102" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-semibold">Roll No.</label>
+                            <input type="text" th:field="*{rollNumber}" class="form-control form-control-sm" placeholder="102" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Student Full Name</label>
+                            <input type="text" th:field="*{studentName}" class="form-control form-control-sm" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Initial Password</label>
+                            <input type="password" th:field="*{initialPassword}" class="form-control form-control-sm" placeholder="Default: Student@101">
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Class</label>
+                            <input type="text" th:field="*{className}" class="form-control form-control-sm" placeholder="Class X" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-semibold">Section</label>
+                            <input type="text" th:field="*{section}" class="form-control form-control-sm" placeholder="A" required>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold">Father / Guardian Name</label>
+                            <input type="text" th:field="*{fatherName}" class="form-control form-control-sm" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Guardian Mobile (10 digits)</label>
+                            <input type="text" th:field="*{mobileNumber}" class="form-control form-control-sm" pattern="[6-9][0-9]{9}" maxlength="10" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-semibold">Attendance %</label>
+                            <input type="number" step="0.01" min="0" max="100" th:field="*{attendancePercentage}" class="form-control form-control-sm" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-semibold">Days Present</label>
+                            <input type="number" min="0" th:field="*{daysPresent}" class="form-control form-control-sm" required>
+                        </div>
+                        <div class="col-md-2">
+                            <label class="form-label small fw-semibold">Days Absent</label>
+                            <input type="number" min="0" th:field="*{daysAbsent}" class="form-control form-control-sm" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Total Fees (₹)</label>
+                            <input type="number" step="0.01" min="0" th:field="*{totalFees}" class="form-control form-control-sm" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small fw-semibold">Paid Fees (₹)</label>
+                            <input type="number" step="0.01" min="0" th:field="*{paidFees}" class="form-control form-control-sm" required>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary btn-sm fw-semibold">Enroll Student</button>
+                        </div>
+                    </form>
+                </details>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Admission No.</th>
+                                <th>Student Name</th>
+                                <th>Class / Sec</th>
+                                <th>Guardian &amp; Phone</th>
+                                <th>Attendance</th>
+                                <th>Total / Paid / Pending Fees</th>
+                                <th>Actions &amp; Password Reset</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="student : ${students}">
+                                <td>
+                                    <span class="fw-bold d-block" th:text="${student.admissionNumber}">BHS-2026-101</span>
+                                    <small class="text-muted" th:text="${'Roll: ' + student.rollNumber}">Roll: 101</small>
+                                </td>
+                                <td class="fw-semibold" th:text="${student.studentName}">Aarav Reddy</td>
+                                <td th:text="${student.gradeClass + ' - ' + student.section}">Class X - A</td>
+                                <td>
+                                    <div th:text="${student.guardianName}">Suresh Reddy</div>
+                                    <small class="text-muted" th:text="${student.contactNumber}">9876543210</small>
+                                </td>
+                                <td>
+                                    <span th:text="${student.attendancePercentage + '%'}">94.5%</span>
+                                    <small class="d-block text-muted" th:text="${student.daysPresent + 'P / ' + student.daysAbsent + 'A'}">189P / 11A</small>
+                                </td>
+                                <td>
+                                    <div>Total: ₹<span th:text="${student.totalFees}">35000.00</span></div>
+                                    <div class="text-success small">Paid: ₹<span th:text="${student.paidFees}">20000.00</span></div>
+                                    <div class="text-danger small fw-semibold">Pending: ₹<span th:text="${student.pendingFees}">15000.00</span></div>
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-1 mb-1">
+                                        <form th:action="@{/admin/students/{id}/reset-password(id=${student.id})}"
+                                              method="post"
+                                              class="d-inline-flex gap-1 align-items-center">
+                                            <input type="password" name="newPassword" class="form-control form-control-sm"
+                                                   style="width: 140px;" placeholder="Default or new..." minlength="6">
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-warning fw-semibold"
+                                                    onclick="return confirm('Reset password for this student?');">
+                                                Reset Password
+                                            </button>
+                                        </form>
+                                        <form th:action="@{/admin/students/{id}/delete(id=${student.id})}" method="post" class="d-inline">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                    onclick="return confirm('Delete this student record?');">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    </div>
+                                    <details class="small mt-1">
+                                        <summary class="text-primary" style="cursor: pointer;">Record Fee / Add Marks</summary>
+                                        <div class="p-2 border rounded bg-light mt-1">
+                                            <form th:action="@{/admin/students/{id}/fees(id=${student.id})}" method="post" class="d-flex gap-1 mb-2">
+                                                <input type="number" name="amount" step="0.01" min="0.01" class="form-control form-control-sm" placeholder="Amount ₹" required>
+                                                <input type="text" name="paymentMode" class="form-control form-control-sm" value="CASH" placeholder="Mode">
+                                                <button type="submit" class="btn btn-sm btn-success">Pay</button>
+                                            </form>
+                                            <form th:action="@{/admin/students/{id}/marks(id=${student.id})}" method="post" class="row g-1">
+                                                <div class="col-6"><input type="text" name="examName" class="form-control form-control-sm" placeholder="Exam Name" required></div>
+                                                <div class="col-6"><input type="text" name="subject" class="form-control form-control-sm" placeholder="Subject" required></div>
+                                                <div class="col-4"><input type="number" name="marks" step="0.01" min="0" class="form-control form-control-sm" placeholder="Marks" required></div>
+                                                <div class="col-4"><input type="number" name="maxMarks" step="0.01" min="1" value="100" class="form-control form-control-sm" placeholder="Max" required></div>
+                                                <div class="col-4"><button type="submit" class="btn btn-sm btn-primary w-100">+ Mark</button></div>
+                                            </form>
+                                        </div>
+                                    </details>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(students)}">
+                                <td colspan="7" class="text-center text-muted py-3">No students enrolled yet.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. PUBLISH NOTICE (WITH LOCAL PDF / IMAGE UPLOAD) -->
+        <section id="notices-section" class="card shadow-sm border-0 mb-5">
+            <div id="content" class="card-header bg-white py-3">
+                <h2 class="h5 fw-bold mb-0">Publish Circular / Notice (Upload PDF, JPG, JPEG, or PNG)</h2>
+            </div>
+            <div class="card-body">
+                <form th:action="@{/admin/notices}" method="post" enctype="multipart/form-data" class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Notice Title</label>
+                        <input type="text" name="title" class="form-control" placeholder="e.g., Examination Schedule - Term I" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">Category</label>
+                        <select name="category" class="form-select" required>
+                            <option th:each="cat : ${noticeCategories}" th:value="${cat}" th:text="${cat}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">Target Audience</label>
+                        <select name="targetAudience" class="form-select" required>
+                            <option th:each="aud : ${targetAudiences}" th:value="${aud}" th:text="${aud}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Publish Date</label>
+                        <input type="date" name="publishDate" class="form-control">
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label fw-semibold">Upload Notice Attachment from PC (Optional .pdf, .jpg, .jpeg, .png, max 10MB)</label>
+                        <input type="file" name="attachment" class="form-control" accept=".pdf,.jpg,.jpeg,.png,.webp,image/*,application/pdf">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">Notice Details / Description</label>
+                        <textarea name="content" rows="3" class="form-control" placeholder="Enter circular details..." required></textarea>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">Publish Notice</button>
+                    </div>
+                </form>
+
+                <hr>
+                <h3 class="h6 fw-bold mb-3">Published Notices</h3>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Title</th>
+                                <th>Category</th>
+                                <th>Audience</th>
+                                <th>Attachment</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="notice : ${notices}">
+                                <td th:text="${notice.publishDate}">2026-10-20</td>
+                                <td>
+                                    <div class="fw-semibold" th:text="${notice.title}">Notice Title</div>
+                                    <small class="text-muted" th:text="${notice.content}">Details</small>
+                                </td>
+                                <td><span class="badge bg-secondary" th:text="${notice.category}">CIRCULAR</span></td>
+                                <td><span class="badge bg-light text-dark border" th:text="${notice.targetAudience}">ALL</span></td>
+                                <td>
+                                    <a th:if="${notice.hasAttachment()}"
+                                       th:href="@{${notice.attachmentUrl}}"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       download
+                                       class="btn btn-sm btn-outline-primary">
+                                        Download (<span th:text="${notice.originalFilename != null ? notice.originalFilename : notice.attachmentType}">File</span>)
+                                    </a>
+                                    <span th:unless="${notice.hasAttachment()}" class="text-muted small">None</span>
+                                </td>
+                                <td>
+                                    <div class="d-flex gap-1 align-items-center">
+                                        <details class="small">
+                                            <summary class="btn btn-sm btn-outline-secondary">Edit</summary>
+                                            <form th:action="@{/admin/notices/{id}/edit(id=${notice.id})}" method="post" enctype="multipart/form-data" class="p-2 border rounded bg-light mt-1" style="min-width: 260px;">
+                                                <input type="text" name="title" class="form-control form-control-sm mb-1" th:value="${notice.title}" required>
+                                                <textarea name="content" rows="2" class="form-control form-control-sm mb-1" th:text="${notice.content}" required></textarea>
+                                                <input type="file" name="attachment" class="form-control form-control-sm mb-1" accept=".pdf,.jpg,.jpeg,.png,.webp,image/*,application/pdf">
+                                                <button type="submit" class="btn btn-sm btn-primary w-100">Save / Replace File</button>
+                                            </form>
+                                        </details>
+                                        <form th:action="@{/admin/notices/{id}/delete(id=${notice.id})}" method="post" style="display:inline;">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                    onclick="return confirm('Delete this notice permanently?');">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. INTERACTIVE EVENT CALENDAR MANAGEMENT (EVENTS, HOLIDAYS & EXAMS) -->
+        <section id="calendar-section" class="card shadow-sm border-0 mb-5">
+            <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+                <h2 class="h5 fw-bold mb-0">Interactive Event Calendar (School Events, Holidays &amp; Exam Schedules)</h2>
+                <a th:href="@{/calendar}" class="btn btn-sm btn-outline-primary">View Public / Student Calendar →</a>
+            </div>
+            <div class="card-body">
+                <form th:action="@{/admin/events}" method="post" class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Event / Holiday / Exam Title</label>
+                        <input type="text" name="title" class="form-control" placeholder="e.g., Summative Assessment II" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold">Type</label>
+                        <select name="eventType" class="form-select" required>
+                            <option th:each="et : ${eventTypes}" th:value="${et}" th:text="${et}">EVENT</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold">Audience</label>
+                        <select name="targetAudience" class="form-select" required>
+                            <option th:each="aud : ${targetAudiences}" th:value="${aud}" th:text="${aud}">ALL</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold">Start Date</label>
+                        <input type="date" name="eventDate" class="form-control" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label fw-semibold">End Date</label>
+                        <input type="date" name="endDate" class="form-control">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Location / Wing</label>
+                        <input type="text" name="location" class="form-control" value="Main Campus, Penukonda">
+                    </div>
+                    <div class="col-md-8">
+                        <label class="form-label fw-semibold">Description</label>
+                        <input type="text" name="description" class="form-control" placeholder="Schedule details or instructions...">
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">Add to Calendar</button>
+                    </div>
+                </form>
+
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Dates</th>
+                                <th>Type</th>
+                                <th>Title &amp; Description</th>
+                                <th>Location</th>
+                                <th>Audience</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="ev : ${schoolEvents}">
+                                <td>
+                                    <span th:text="${#temporals.format(ev.eventDate, 'dd MMM yyyy')}">01 Nov 2026</span>
+                                    <small th:if="${ev.endDate != null and !ev.endDate.equals(ev.eventDate)}"
+                                           class="d-block text-muted"
+                                           th:text="${'to ' + #temporals.format(ev.endDate, 'dd MMM yyyy')}"></small>
+                                </td>
+                                <td><span class="badge bg-info text-dark" th:text="${ev.eventType}">EXAM</span></td>
+                                <td>
+                                    <div class="fw-semibold" th:text="${ev.title}">Event Title</div>
+                                    <small class="text-muted" th:text="${ev.description}">Details</small>
+                                </td>
+                                <td th:text="${ev.location}">Main Campus</td>
+                                <td><span class="badge bg-light text-dark border" th:text="${ev.targetAudience}">ALL</span></td>
+                                <td>
+                                    <form th:action="@{/admin/events/{id}/delete(id=${ev.id})}" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                onclick="return confirm('Remove this calendar event?');">
+                                            Delete
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(schoolEvents)}">
+                                <td colspan="6" class="text-center text-muted py-3">No calendar events scheduled yet.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. ADD GALLERY IMAGE / PDF (DIRECT PC UPLOAD) -->
+        <section id="gallery-section" class="card shadow-sm border-0 mb-5">
+            <div class="card-header bg-white py-3">
+                <h2 class="h5 fw-bold mb-0">Campus Gallery Management (Upload .jpg, .jpeg, .png, or .pdf from PC)</h2>
+            </div>
+            <div class="card-body">
+                <form th:action="@{/admin/gallery}" method="post" enctype="multipart/form-data" class="row g-3 mb-4">
+                    <div class="col-md-5">
+                        <label class="form-label fw-semibold">Photo / Document Caption</label>
+                        <input type="text" name="caption" class="form-control" placeholder="e.g., Morning Assembly Prayer" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-semibold">Category</label>
+                        <select name="category" class="form-select" required>
+                            <option th:each="gCat : ${galleryCategories}" th:value="${gCat}" th:text="${gCat}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Select File from PC (.jpg, .jpeg, .png, .pdf)</label>
+                        <input type="file" name="imageFile" class="form-control" accept=".jpg,.jpeg,.png,.webp,.pdf,image/*,application/pdf" required>
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">Upload to Gallery</button>
+                    </div>
+                </form>
+
+                <div class="row g-3">
+                    <div class="col-md-3 col-sm-6" th:each="item : ${galleryItems}">
+                        <div class="card h-100 border">
+                            <img th:if="${!item.pdf}"
+                                 th:src="@{${item.imageUrl}}"
+                                 th:alt="${item.caption}"
+                                 class="card-img-top"
+                                 style="height: 160px; object-fit: cover;"
+                                 onerror="this.onerror=null;this.src='/images/logo.jpeg';">
+                            <div th:if="${item.pdf}"
+                                 class="d-flex flex-column justify-content-center align-items-center bg-light border-bottom p-3"
+                                 style="height: 160px;">
+                                <span class="badge bg-danger mb-2">PDF DOCUMENT</span>
+                                <a th:href="@{${item.imageUrl}}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary">
+                                    Open Gallery PDF
+                                </a>
+                            </div>
+                            <div class="card-body p-2">
+                                <span class="badge bg-dark mb-1" th:text="${item.category}">CAMPUS</span>
+                                <p class="small fw-semibold mb-2" th:text="${item.caption}">Caption</p>
+                                <form th:action="@{/admin/gallery/{id}/delete(id=${item.id})}" method="post">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger w-100"
+                                            onclick="return confirm('Remove this item from the gallery?');">
+                                        Delete Item
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. INQUIRIES & CONTACT MESSAGES INBOX -->
+        <section id="inbox" class="card shadow-sm border-0 mb-5">
+            <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center">
+                <div>
+                    <span class="text-uppercase small fw-bold text-muted d-block">PRINCIPAL CENTRAL INBOX</span>
+                    <h2 class="h5 fw-bold mb-0">Inquiries &amp; Contact Messages</h2>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-warning text-dark" th:text="${unreadCount + ' unread'}">0 unread</span>
+                    <a class="btn btn-sm btn-outline-primary" th:href="@{/admin/inquiries/export.csv}">Export Inbox CSV ↓</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Received</th>
+                                <th>Type / Subject</th>
+                                <th>Name</th>
+                                <th>Phone</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="enquiry : ${enquiries}">
+                                <td th:text="${#temporals.format(enquiry.submittedAt, 'dd MMM yyyy HH:mm')}">20 Oct 2026</td>
+                                <td>
+                                    <strong>Admission</strong>
+                                    <div class="small text-muted" th:text="${enquiry.gradeApplying}">Primary</div>
+                                    <div class="small" th:if="${enquiry.message != null}" th:text="${enquiry.message}">Details</div>
+                                </td>
+                                <td>
+                                    <div th:text="${enquiry.studentName}">Student</div>
+                                    <small class="text-muted" th:text="${'Parent: ' + enquiry.parentName}">Parent</small>
+                                </td>
+                                <td th:text="${enquiry.mobileNumber}">9876543210</td>
+                                <td><span class="badge bg-secondary" th:text="${enquiry.archived ? 'ARCHIVED' : enquiry.status}">NEW</span></td>
+                                <td>
+                                    <form th:action="@{/admin/inquiries/{id}/status(id=${enquiry.id})}" method="post" class="d-inline-flex gap-1">
+                                        <select name="status" class="form-select form-select-sm" style="width: auto;">
+                                            <option th:each="st : ${enquiryStatuses}" th:value="${st}" th:text="${st}" th:selected="${st == enquiry.status}">NEW</option>
+                                        </select>
+                                        <button type="submit" class="btn btn-sm btn-outline-primary">Update</button>
+                                    </form>
+                                    <form th:action="@{/admin/inquiries/{id}/archive(id=${enquiry.id})}" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary" th:disabled="${enquiry.archived}">Archive</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:each="msg : ${contactMessages}">
+                                <td th:text="${#temporals.format(msg.createdAt, 'dd MMM yyyy HH:mm')}">20 Oct 2026</td>
+                                <td>
+                                    <strong>Contact</strong>
+                                    <div class="small text-muted" th:text="${msg.subject}">Subject</div>
+                                    <div class="small" th:text="${msg.message}">Message</div>
+                                </td>
+                                <td th:text="${msg.senderName}">Sender</td>
+                                <td th:text="${msg.senderPhone}">9876543210</td>
+                                <td><span class="badge bg-info text-dark" th:text="${msg.archived ? 'ARCHIVED' : (msg.unread ? 'UNREAD' : 'READ')}">UNREAD</span></td>
+                                <td>
+                                    <form th:action="@{/admin/messages/{id}/read(id=${msg.id})}" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-primary" th:disabled="${!msg.unread}">Mark Read</button>
+                                    </form>
+                                    <form th:action="@{/admin/messages/{id}/archive(id=${msg.id})}" method="post" class="d-inline">
+                                        <button type="submit" class="btn btn-sm btn-outline-secondary" th:disabled="${msg.archived}">Archive</button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(enquiries) and #lists.isEmpty(contactMessages)}">
+                                <td colspan="6" class="text-center text-muted py-3">The inbox is clear.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. ROLE-BASED ACCESS & PASSWORD MANAGEMENT FOR ADMIN / PRINCIPAL / STAFF -->
+        <section id="accounts-section" class="card shadow-sm border-0 mb-5">
+            <div class="card-header bg-white py-3">
+                <span class="text-uppercase small fw-bold text-muted d-block">ROLE-BASED ACCESS</span>
+                <h2 class="h5 fw-bold mb-0">Principal, Admin &amp; Staff Accounts &amp; Credential Reset</h2>
+            </div>
+            <div class="card-body">
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded bg-light h-100">
+                            <h3 class="h6 fw-bold mb-2">Create Staff or Admin Account</h3>
+                            <form th:action="@{/admin/accounts}" th:object="${accountForm}" method="post" class="row g-2">
+                                <div class="col-md-5">
+                                    <input type="text" th:field="*{username}" class="form-control form-control-sm" placeholder="Username" required>
+                                </div>
+                                <div class="col-md-3">
+                                    <select th:field="*{role}" class="form-select form-select-sm" required>
+                                        <option th:each="r : ${staffRoles}" th:value="${r}" th:text="${r}">STAFF</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <input type="password" th:field="*{password}" class="form-control form-control-sm" placeholder="Initial password" minlength="6" required>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-sm btn-primary">Create Account</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded bg-light h-100">
+                            <h3 class="h6 fw-bold mb-2">Change My Own Password (Self-Service)</h3>
+                            <form th:action="@{/admin/change-password}" method="post" class="row g-2">
+                                <div class="col-md-6">
+                                    <input type="password" name="currentPassword" class="form-control form-control-sm" placeholder="Current password" required>
+                                </div>
+                                <div class="col-md-6">
+                                    <input type="password" name="newPassword" class="form-control form-control-sm" placeholder="New password (min 6 chars)" minlength="6" required>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">Update My Password</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Username</th>
+                                <th>Role</th>
+                                <th>Created</th>
+                                <th>Status</th>
+                                <th>Admin Credential Reset &amp; Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="acc : ${staffAccounts}">
+                                <td class="fw-semibold" th:text="${acc.username}">principal</td>
+                                <td><span class="badge bg-dark" th:text="${acc.role}">ADMIN</span></td>
+                                <td th:text="${#temporals.format(acc.createdAt, 'dd MMM yyyy HH:mm')}">20 Oct 2026</td>
+                                <td>
+                                    <span class="badge" th:classappend="${acc.active} ? 'bg-success' : 'bg-danger'"
+                                          th:text="${acc.active ? 'ACTIVE' : 'INACTIVE'}">ACTIVE</span>
+                                </td>
+                                <td>
+                                    <div class="d-flex flex-wrap gap-2 align-items-center">
+                                        <form th:action="@{/admin/users/{id}/reset-password(id=${acc.id})}" method="post" class="d-inline-flex gap-1">
+                                            <input type="password" name="newPassword" class="form-control form-control-sm" style="width: 150px;"
+                                                   placeholder="New password" minlength="6" required>
+                                            <button type="submit" class="btn btn-sm btn-outline-warning fw-semibold">Set Password</button>
+                                        </form>
+                                        <form th:action="@{/admin/users/{id}/toggle-active(id=${acc.id})}" method="post" class="d-inline">
+                                            <input type="hidden" name="active" th:value="${!acc.active}">
+                                            <button type="submit" class="btn btn-sm btn-outline-secondary"
+                                                    th:text="${acc.active ? 'Deactivate' : 'Activate'}">Deactivate</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </div>
+</main></body></html>

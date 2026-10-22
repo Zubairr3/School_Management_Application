@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Portal Login | Brilliance School</title></head>
+<body><main>
+    <div class="container py-5" style="max-width: 520px; margin: 3rem auto;">
+        <div class="card shadow-sm border-0"
+             th:with="activePortal=${param.portal != null ? param.portal[0] : 'student'}">
+
+            <div class="card-header bg-white border-0 pt-4 px-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <a th:href="@{/login(portal='student')}"
+                       class="btn flex-fill me-2"
+                       th:classappend="${activePortal == 'student'} ? 'btn-primary' : 'btn-outline-secondary'">
+                        Student / Parent Portal
+                    </a>
+                    <a th:href="@{/login(portal='staff')}"
+                       class="btn flex-fill"
+                       th:classappend="${activePortal == 'staff'} ? 'btn-primary' : 'btn-outline-secondary'">
+                        Principal / Staff Portal
+                    </a>
+                </div>
+
+                <h1 class="h4 fw-bold text-center mb-1"
+                    th:text="${activePortal == 'student'} ? 'Student & Parent Sign In' : 'Principal & Office Sign In'">
+                    Portal Sign In
+                </h1>
+                <p class="text-muted small text-center mb-0"
+                   th:text="${activePortal == 'student'}
+                            ? 'Enter your Admission Number (e.g., BHS-2026-101) and password.'
+                            : 'Authorized school administration and faculty access only.'">
+                </p>
+            </div>
+
+            <div class="card-body p-4">
+                <div th:if="${param.error}" class="alert alert-danger" role="alert">
+                    <span th:if="${activePortal == 'student'}">
+                        Invalid Admission Number or password. If you forgot your password, please contact the school office to reset it.
+                    </span>
+                    <span th:if="${activePortal != 'student'}">
+                        Invalid staff/principal username or password.
+                    </span>
+                </div>
+
+                <div th:if="${param.logout}" class="alert alert-success" role="alert">
+                    You have been signed out safely.
+                </div>
+
+                <form th:action="@{/login}" method="post">
+                    <input type="hidden" name="portal" th:value="${activePortal}">
+
+                    <div class="mb-3">
+                        <label for="username" class="form-label fw-semibold"
+                               th:text="${activePortal == 'student'} ? 'Admission Number' : 'Username'">
+                            Username
+                        </label>
+                        <input type="text"
+                               id="username"
+                               name="username"
+                               class="form-control"
+                               th:placeholder="${activePortal == 'student'} ? 'BHS-2026-101' : 'principal / admin_office'"
+                               required
+                               autofocus>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="password" class="form-label fw-semibold">Password</label>
+                        <input type="password"
+                               id="password"
+                               name="password"
+                               class="form-control"
+                               placeholder="Enter your password"
+                               required>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">
+                        <span th:text="${activePortal == 'student'} ? 'Sign In to Student Portal' : 'Sign In to Admin Portal'">
+                            Sign In
+                        </span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main></body></html>

@@ -1,0 +1,65 @@
+server:
+  port: ${PORT:8081}
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        http-only: true
+        same-site: lax
+
+spring:
+  application:
+    name: brilliance-school-portal
+  config:
+    import: optional:file:.env[.properties]
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/brilliance_school_db}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:zubair}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: ${DB_POOL_MAX_SIZE:15}
+      minimum-idle: ${DB_POOL_MIN_IDLE:3}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+        validator:
+          apply_to_ddl: false
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 10MB
+  thymeleaf:
+    cache: false
+
+app:
+  upload:
+    dir: ${UPLOAD_DIR:uploads/}
+
+school:
+  admin:
+    username: ${SCHOOL_ADMIN_USERNAME:${ADMIN_USERNAME:principal}}
+    password: ${SCHOOL_ADMIN_PASSWORD:${ADMIN_PASSWORD:Brilliance@2026}}
+    office-username: ${SCHOOL_OFFICE_USERNAME:${OFFICE_USERNAME:admin_office}}
+    office-password: ${SCHOOL_OFFICE_PASSWORD:${OFFICE_PASSWORD:Office@2026}}
+  demo-student:
+    username: ${DEMO_STUDENT_USERNAME:BHS-2026-101}
+    password: ${DEMO_STUDENT_PASSWORD:Student@101}
+  contact:
+    address: "${SCHOOL_ADDRESS:Degree College Road, Penukonda, Sri Sathya Sai District, Andhra Pradesh 515110}"
+    email-primary: "${SCHOOL_EMAIL_PRIMARY:info@brillianceschool.in}"
+    email-admissions: "${SCHOOL_EMAIL_ADMISSIONS:admissions@brillianceschool.in}"
+    phone-primary: "${SCHOOL_PHONE_PRIMARY:+91 98765 43210}"
+    phone-secondary: "${SCHOOL_PHONE_SECONDARY:+91 91234 56789}"
+    whatsapp-number: "${SCHOOL_WHATSAPP_NUMBER:919876543210}"
+    office-hours: "${SCHOOL_OFFICE_HOURS:Monday – Saturday: 8:30 AM – 4:30 PM}"
+    instagram-url: "https://www.instagram.com/brilliancehighschool/"
+    instagram-handle: "@brilliancehighschool"
+    map-latitude: "${SCHOOL_MAP_LAT:14.0818}"
+    map-longitude: "${SCHOOL_MAP_LNG:77.5936}"
+    map-embed-url: "${SCHOOL_MAP_EMBED_URL:https://www.google.com/maps?q=14.0818,77.5936&hl=en&z=15&output=embed}"

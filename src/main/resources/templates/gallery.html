@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Campus Gallery | Brilliance School</title></head>
+<body><main>
+    <div class="container py-5">
+        <div class="mb-4">
+            <p class="eyebrow text-uppercase fw-bold small text-warning mb-1">MOMENTS AT BRILLIANCE</p>
+            <h1 class="h2 fw-bold">Campus Life &amp; Photo Gallery</h1>
+            <p class="text-muted">Glimpses of assemblies, cultural celebrations, sports, and academic life at Brilliance School.</p>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mb-4" th:if="${categories != null}">
+            <a th:href="@{/gallery}"
+               class="btn btn-sm"
+               th:classappend="${selectedCategory == null} ? 'btn-primary' : 'btn-outline-secondary'">All</a>
+            <a th:each="cat : ${categories}"
+               th:href="@{/gallery(category=${cat})}"
+               class="btn btn-sm"
+               th:classappend="${selectedCategory == cat} ? 'btn-primary' : 'btn-outline-secondary'"
+               th:text="${cat}">CAMPUS</a>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-4 col-md-6" th:each="item : ${galleryItems}">
+                <div class="card h-100 shadow-sm border-0 overflow-hidden">
+                    <img th:if="${!item.pdf}"
+                         th:src="@{${item.imageUrl}}"
+                         th:alt="${item.caption}"
+                         class="card-img-top"
+                         style="height: 240px; object-fit: cover;"
+                         onerror="this.onerror=null;this.src='/images/logo.jpeg';">
+                    <div th:if="${item.pdf}"
+                         class="d-flex flex-column justify-content-center align-items-center bg-light border-bottom p-4"
+                         style="height: 240px;">
+                        <span class="badge bg-danger mb-2">PDF DOCUMENT</span>
+                        <a th:href="@{${item.imageUrl}}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           download
+                           class="btn btn-outline-primary btn-sm fw-semibold">
+                            📄 View / Download PDF
+                        </a>
+                    </div>
+                    <div class="card-body">
+                        <span class="badge bg-warning text-dark mb-2" th:text="${item.category}">CAMPUS</span>
+                        <h2 class="h6 fw-bold mb-0" th:text="${item.caption}">Campus Photo</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12" th:if="${#lists.isEmpty(galleryItems)}">
+                <div class="alert alert-light border text-center py-4">
+                    No gallery photographs have been uploaded yet.
+                </div>
+            </div>
+        </div>
+    </div>
+</main></body></html>

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Contact Us | Brilliance School</title></head>
+<body><main>
+    <div class="container py-5">
+        <div class="row g-4">
+            <!-- Dedicated Contact, Emails, Phones & Social Channels Column -->
+            <div class="col-lg-5">
+                <div class="card shadow-sm border-0 mb-4 p-4">
+                    <h2 class="h5 fw-bold mb-2">Campus Address &amp; Office Hours</h2>
+                    <p class="mb-2 text-muted">
+                        <strong>BRILLIANCE ENGLISH MEDIUM HIGH SCHOOL</strong><br>
+                        <span th:text="${@environment.getProperty('school.contact.address', 'Degree College Road, Penukonda, Sri Sathya Sai District, Andhra Pradesh 515110')}">
+                            Degree College Road, Penukonda, Sri Sathya Sai District, Andhra Pradesh 515110
+                        </span>
+                    </p>
+                    <p class="small text-muted mb-0">
+                        <strong>Office Hours:</strong>
+                        <span th:text="${@environment.getProperty('school.contact.office-hours', 'Monday – Saturday: 8:30 AM – 4:30 PM')}">
+                            Monday – Saturday: 8:30 AM – 4:30 PM
+                        </span>
+                    </p>
+                </div>
+
+                <div class="card shadow-sm border-0 mb-4 p-4">
+                    <h2 class="h5 fw-bold mb-3">School Office &amp; Admissions Desk</h2>
+                    <div class="mb-2"
+                         th:with="primaryPhone=${@environment.getProperty('school.contact.phone-primary', '+91 98765 43210')}">
+                        <span class="text-muted small d-block">Primary Office Number</span>
+                        <a th:href="'tel:' + ${#strings.replace(primaryPhone, ' ', '')}"
+                           class="fw-bold text-decoration-none fs-6"
+                           th:text="${primaryPhone}">+91 98765 43210</a>
+                    </div>
+
+                    <div class="mb-2"
+                         th:with="secondaryPhone=${@environment.getProperty('school.contact.phone-secondary', '+91 91234 56789')}">
+                        <span class="text-muted small d-block">Admissions Helpline</span>
+                        <a th:href="'tel:' + ${#strings.replace(secondaryPhone, ' ', '')}"
+                           class="fw-bold text-decoration-none fs-6"
+                           th:text="${secondaryPhone}">+91 91234 56789</a>
+                    </div>
+
+                    <div class="mb-2"
+                         th:with="primaryEmail=${@environment.getProperty('school.contact.email-primary', 'info@brillianceschool.in')}">
+                        <span class="text-muted small d-block">General Inquiries Email</span>
+                        <a th:href="'mailto:' + ${primaryEmail}"
+                           class="fw-semibold text-decoration-none"
+                           th:text="${primaryEmail}">info@brillianceschool.in</a>
+                    </div>
+
+                    <div class="mb-3"
+                         th:with="admissionsEmail=${@environment.getProperty('school.contact.email-admissions', 'admissions@brillianceschool.in')}">
+                        <span class="text-muted small d-block">Admissions Desk Email</span>
+                        <a th:href="'mailto:' + ${admissionsEmail}"
+                           class="fw-semibold text-decoration-none"
+                           th:text="${admissionsEmail}">admissions@brillianceschool.in</a>
+                    </div>
+
+                    <div th:with="waNumber=${@environment.getProperty('school.contact.whatsapp-number', '919876543210')}"
+                         th:if="${waNumber != null && !#strings.isEmpty(waNumber)}"
+                         class="pt-2 border-top">
+                        <a th:href="'https://wa.me/' + ${waNumber}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="btn btn-success w-100 fw-semibold">
+                            💬 Chat with School Office on WhatsApp
+                        </a>
+                    </div>
+                </div>
+
+                <div class="card shadow-sm border-0 p-4">
+                    <h2 class="h5 fw-bold mb-2">Official Social Media</h2>
+                    <p class="text-muted small mb-3">Follow campus events, festival celebrations, and student achievements on Instagram.</p>
+                    <a th:href="${@environment.getProperty('school.contact.instagram-url', 'https://www.instagram.com/brilliancehighschool/')}"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="btn btn-outline-primary d-inline-flex align-items-center justify-content-center gap-2 fw-semibold">
+                        <span th:text="${@environment.getProperty('school.contact.instagram-handle', '@brilliancehighschool')}">@brilliancehighschool</span>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Send a Message Form & Google Maps Embed Column -->
+            <div class="col-lg-7">
+                <div class="card shadow-sm border-0 p-4 mb-4">
+                    <h2 class="h4 fw-bold mb-3">Send Us a Message</h2>
+                    <div th:if="${successMessage != null or contactSuccess != null}"
+                         class="alert alert-success"
+                         th:text="${successMessage != null ? successMessage : contactSuccess}"></div>
+                    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+                    <form th:action="@{/contact/submit}" method="post" class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Your Name</label>
+                            <input type="text" name="senderName" class="form-control" placeholder="Full Name" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Mobile Number</label>
+                            <input type="tel" name="phone" class="form-control" pattern="[6-9][0-9]{9}" maxlength="10" placeholder="9876543210" required>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Email Address (Optional)</label>
+                            <input type="email" name="email" class="form-control" placeholder="parent@example.com">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Subject</label>
+                            <input type="text" name="subject" class="form-control" value="General Website Inquiry" maxlength="160">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Message / Inquiry</label>
+                            <textarea name="message" rows="4" class="form-control" maxlength="2000" placeholder="How can our school office help you?" required></textarea>
+                        </div>
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-primary px-4">Submit Message</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Google Maps Location Embed Card (Placeholder Coordinates: 14.0818, 77.5936) -->
+                <div class="card shadow-sm border-0 p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h2 class="h5 fw-bold mb-0">Campus Location Map</h2>
+                        <small class="text-muted">
+                            Coords:
+                            <span th:text="${@environment.getProperty('school.contact.map-latitude', '14.0818')}">14.0818</span>° N,
+                            <span th:text="${@environment.getProperty('school.contact.map-longitude', '77.5936')}">77.5936</span>° E
+                        </small>
+                    </div>
+                    <p class="small text-muted mb-3">Degree College Road, Penukonda, Sri Sathya Sai District, AP 515110</p>
+                    <div class="ratio ratio-16x9 rounded overflow-hidden border">
+                        <iframe th:src="${@environment.getProperty('school.contact.map-embed-url', 'https://www.google.com/maps?q=14.0818,77.5936&hl=en&z=15&output=embed')}"
+                                title="Brilliance English Medium High School Location Map"
+                                loading="lazy"
+                                referrerpolicy="no-referrer-when-downgrade"
+                                style="border: 0;"
+                                allowfullscreen></iframe>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main></body></html>

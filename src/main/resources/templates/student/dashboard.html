@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Student / Parent Portal | Brilliance School</title></head>
+<body><main>
+    <section class="page-hero compact">
+        <div class="wrap">
+            <p class="eyebrow">SECURE STUDENT PORTAL</p>
+            <h1>Your learning,<br><em>in view.</em></h1>
+        </div>
+    </section>
+    <section class="page-shell">
+        <div class="wrap student-dashboard">
+            <div th:if="${successMessage}" class="alert alert-success mb-3" role="alert" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-danger mb-3" role="alert" th:text="${errorMessage}"></div>
+
+            <div class="student-profile">
+                <p class="section-kicker">PROFILE SUMMARY</p>
+                <h2 th:text="${student.studentName}">Student name</h2>
+                <div class="profile-grid">
+                    <div><span>Admission number</span><strong th:text="${student.admissionNumber}">BHS-2026-101</strong></div>
+                    <div><span>Roll number</span><strong th:text="${student.rollNumber}">101</strong></div>
+                    <div><span>Class / section</span><strong th:text="${student.className + ' / ' + student.section}">Class X / A</strong></div>
+                    <div><span>Parent / guardian</span><strong th:text="${student.fatherName}">Guardian</strong></div>
+                    <div><span>Guardian mobile</span><strong th:text="${student.mobileNumber}">9876543210</strong></div>
+                </div>
+            </div>
+
+            <!-- Attendance & Fee Summary Cards -->
+            <div class="student-stat-grid">
+                <article class="student-stat">
+                    <span>ATTENDANCE SUMMARY</span>
+                    <strong th:text="${#numbers.formatDecimal(student.attendancePercentage, 1, 1) + '%'}">94.5%</strong>
+                    <div class="attendance-track" role="progressbar" aria-label="Attendance percentage" aria-valuemin="0" aria-valuemax="100" th:aria-valuenow="${student.attendancePercentage}">
+                        <span th:style="${'width:' + student.attendancePercentage + '%'}"></span>
+                    </div>
+                    <p th:text="${student.daysPresent + ' days present · ' + student.daysAbsent + ' days absent (' + student.totalWorkingDays + ' working days)'}">189 days present · 11 days absent</p>
+                </article>
+                <article class="student-stat">
+                    <span>FEE SUMMARY &amp; BALANCE</span>
+                    <strong th:text="${'₹' + #numbers.formatDecimal(student.pendingFees, 1, 'COMMA', 2, 'POINT') + ' Pending'}">₹15,000.00 Pending</strong>
+                    <p th:text="${'Total Fee: ₹' + #numbers.formatDecimal(student.totalFees, 1, 'COMMA', 2, 'POINT') + ' · Paid: ₹' + #numbers.formatDecimal(student.paidFees, 1, 'COMMA', 2, 'POINT')}">Total ₹35,000.00 · Paid ₹20,000.00</p>
+                </article>
+            </div>
+
+            <!-- Academic Report Card -->
+            <section class="report-card">
+                <div class="section-heading"><div><p class="section-kicker">ACADEMICS</p><h2>Report <em>card.</em></h2></div></div>
+                <div class="table-scroll">
+                    <table>
+                        <thead><tr><th>Exam</th><th>Subject</th><th>Marks</th><th>Grade</th><th>Teacher remarks</th><th>Date</th></tr></thead>
+                        <tbody>
+                            <tr th:each="mark : ${student.previousExamMarks}">
+                                <td th:text="${mark.examName}">Formative Assessment</td>
+                                <td th:text="${mark.subject}">Mathematics</td>
+                                <td th:text="${mark.marks + ' / ' + mark.maxMarks}">96 / 100</td>
+                                <td th:text="${mark.grade}">A1</td>
+                                <td th:text="${mark.teacherRemarks}">Good progress</td>
+                                <td th:text="${#temporals.format(mark.examDate, 'dd MMM yyyy')}">10 Oct 2026</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(student.previousExamMarks)}">
+                                <td colspan="6">Report card updates will appear here when published by the school.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Fee Payment History Ledger -->
+            <section class="report-card">
+                <div class="section-heading">
+                    <div><p class="section-kicker">FEE RECORD</p><h2>Payment <em>history &amp; ledger.</em></h2></div>
+                    <strong class="balance-total" th:text="${'Pending ₹' + #numbers.formatDecimal(student.pendingFees, 1, 'COMMA', 2, 'POINT')}">Pending ₹15,000.00</strong>
+                </div>
+                <div class="table-scroll">
+                    <table>
+                        <thead><tr><th>Receipt number</th><th>Payment date</th><th>Mode</th><th>Remarks</th><th>Amount</th></tr></thead>
+                        <tbody>
+                            <tr th:each="payment : ${payments}">
+                                <td th:text="${payment.receiptNumber}">RCPT-2026-101A</td>
+                                <td th:text="${#temporals.format(payment.paymentDate, 'dd MMM yyyy')}">22 Sep 2026</td>
+                                <td th:text="${payment.paymentMode}">UPI / Online</td>
+                                <td th:text="${payment.remarks != null ? payment.remarks : 'Tuition Fee Installment'}">Tuition Fee Installment</td>
+                                <td th:text="${'₹' + #numbers.formatDecimal(payment.amount, 1, 'COMMA', 2, 'POINT')}">₹20,000.00</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(payments)}">
+                                <td colspan="5">No receipts have been recorded yet.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="ledger-summary" th:text="${'Total ₹' + #numbers.formatDecimal(student.totalFees, 1, 'COMMA', 2, 'POINT') + ' · Paid ₹' + #numbers.formatDecimal(student.paidFees, 1, 'COMMA', 2, 'POINT') + ' · Pending ₹' + #numbers.formatDecimal(student.pendingFees, 1, 'COMMA', 2, 'POINT')}">Total ₹35,000.00 · Paid ₹20,000.00 · Pending ₹15,000.00</p>
+            </section>
+
+            <!-- Interactive School Event Calendar Section -->
+            <section class="report-card" th:if="${schoolEvents != null}">
+                <div class="section-heading">
+                    <div><p class="section-kicker">UPCOMING SCHEDULE</p><h2>Events, holidays &amp; <em>exams.</em></h2></div>
+                    <a class="arrow-link" th:href="@{/calendar}">Open full interactive calendar <span>→</span></a>
+                </div>
+                <div class="table-scroll">
+                    <table>
+                        <thead><tr><th>Date</th><th>Category</th><th>Event / Holiday / Exam</th><th>Venue</th></tr></thead>
+                        <tbody>
+                            <tr th:each="ev : ${schoolEvents}">
+                                <td th:text="${#temporals.format(ev.eventDate, 'dd MMM yyyy')}">01 Nov 2026</td>
+                                <td><span class="badge bg-primary" th:text="${ev.eventType}">EXAM</span></td>
+                                <td>
+                                    <strong th:text="${ev.title}">Event Title</strong>
+                                    <div class="small text-muted" th:text="${ev.description}">Details</div>
+                                </td>
+                                <td th:text="${ev.location}">Main Campus</td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(schoolEvents)}">
+                                <td colspan="4">No upcoming events scheduled.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- School Circulars & Notice Downloads -->
+            <section class="report-card" th:if="${notices != null and !#lists.isEmpty(notices)}">
+                <div class="section-heading"><div><p class="section-kicker">SCHOOL CIRCULARS</p><h2>Recent <em>notices &amp; downloads.</em></h2></div></div>
+                <div class="row g-3">
+                    <div class="col-12" th:each="notice : ${notices}">
+                        <div class="p-3 border rounded bg-white">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <strong th:text="${notice.title}">Notice Title</strong>
+                                <small class="text-muted" th:text="${#temporals.format(notice.publishDate, 'dd MMM yyyy')}">20 Oct 2026</small>
+                            </div>
+                            <p class="mb-2 small" th:text="${notice.content}">Notice details</p>
+                            <a th:if="${notice.hasAttachment()}" th:href="@{${notice.attachmentUrl}}" target="_blank" rel="noopener noreferrer" download class="btn btn-sm btn-outline-primary">
+                                📄 Download Attachment (<span th:text="${notice.originalFilename != null ? notice.originalFilename : notice.attachmentType}">File</span>)
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Self-Service Password Change -->
+            <section class="report-card">
+                <div class="section-heading"><div><p class="section-kicker">ACCOUNT SECURITY</p><h2>Change <em>password.</em></h2></div></div>
+                <form th:action="@{/portal/student/change-password}" method="post" class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Current Password</label>
+                        <input type="password" name="currentPassword" class="form-control" required autocomplete="current-password">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">New Password (min 6 characters)</label>
+                        <input type="password" name="newPassword" class="form-control" minlength="6" required autocomplete="new-password">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Confirm New Password</label>
+                        <input type="password" name="confirmPassword" class="form-control" minlength="6" autocomplete="new-password">
+                    </div>
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary fw-semibold">Update Password</button>
+                    </div>
+                </form>
+            </section>
+        </div>
+    </section>
+</main></body></html>
