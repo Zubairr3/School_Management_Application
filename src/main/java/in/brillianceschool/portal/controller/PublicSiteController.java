@@ -88,6 +88,10 @@ public class PublicSiteController {
         if (!model.containsAttribute("admissionEnquiry")) {
             model.addAttribute("admissionEnquiry", new in.brillianceschool.portal.model.AdmissionEnquiry());
         }
+        if (!model.containsAttribute("admissionTrackingForm")) {
+            model.addAttribute("admissionTrackingForm",
+                    new in.brillianceschool.portal.web.AdmissionTrackingForm());
+        }
         return "admissions";
     }
 

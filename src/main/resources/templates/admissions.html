@@ -4,5 +4,38 @@
 <body><main>
     <section class="page-hero compact"><div class="wrap"><p class="eyebrow">ADMISSIONS · 2026–2027</p><h1>Begin your<br><em>Brilliance journey.</em></h1><p>Submit an enquiry and the school office will contact your family.</p></div></section>
     <section class="page-shell"><div class="wrap admission-layout"><aside class="admission-aside"><p class="section-kicker">CLASSES</p><h2>Nursery to<br><em>Class X.</em></h2><p>Applications are welcomed for Pre-Primary, Primary, Upper Primary and High School, subject to seat availability.</p><table class="fee-table"><caption>Indicative annual fees</caption><thead><tr><th>Class group</th><th>Office enquiry</th></tr></thead><tbody><tr><td>Nursery / LKG / UKG</td><td>Contact office</td></tr><tr><td>Classes I–V</td><td>Contact office</td></tr><tr><td>Classes VI–VII</td><td>Contact office</td></tr><tr><td>Classes VIII–X</td><td>Contact office</td></tr></tbody></table><small>Fee details are confirmed by the school office and may vary by class and services.</small></aside>
-        <section class="form-panel"><div class="form-heading"><span>ONLINE ADMISSION ENQUIRY</span><span>2026–2027</span></div><p class="success-banner" role="status" th:if="${successMessage}" th:text="${successMessage}"></p><form th:action="@{/admissions/apply}" th:object="${admissionEnquiry}" method="post"><label>Student's full name<input th:field="*{studentName}" autocomplete="name" required><span class="field-error" th:errors="*{studentName}"></span></label><label>Applying for<select th:field="*{gradeApplying}" required><option value="">Select class group</option><option value="Nursery / LKG / UKG">Nursery / LKG / UKG</option><option value="Primary (Classes I–V)">Primary (Classes I–V)</option><option value="Upper Primary (Classes VI–VII)">Upper Primary (Classes VI–VII)</option><option value="High School (Classes VIII–X)">High School (Classes VIII–X)</option></select><span class="field-error" th:errors="*{gradeApplying}"></span></label><label>Parent / guardian name<input th:field="*{parentName}" autocomplete="name" required><span class="field-error" th:errors="*{parentName}"></span></label><label>Mobile number<input th:field="*{mobileNumber}" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10-digit Indian mobile" pattern="[6-9][0-9]{9}" maxlength="10" required><span class="field-error" th:errors="*{mobileNumber}"></span></label><label>Message for the school <span class="optional-label">OPTIONAL</span><textarea th:field="*{message}" rows="4" maxlength="1000"></textarea><span class="field-error" th:errors="*{message}"></span></label><button class="button button-gold" type="submit">Send enquiry <span>↗</span></button></form></section></div></section>
+        <section class="form-panel">
+            <div class="form-heading"><span>ONLINE ADMISSION ENQUIRY</span><span>2026–2027</span></div>
+            <div class="success-banner" role="status" th:if="${successMessage}">
+                <span th:text="${successMessage}"></span>
+                <strong class="d-block mt-2" th:if="${trackingCode}">
+                    Your reference: <span data-tracking-code th:text="${trackingCode}">ADM-XXXXXXXX</span>
+                    <button type="button" class="btn btn-sm btn-outline-success ms-2" data-copy-tracking-code>Copy reference</button>
+                </strong>
+            </div>
+            <form th:action="@{/admissions/apply}" th:object="${admissionEnquiry}" method="post">
+                <label>Student's full name<input th:field="*{studentName}" autocomplete="name" required><span class="field-error" th:errors="*{studentName}"></span></label>
+                <label>Applying for<select th:field="*{gradeApplying}" required><option value="">Select class group</option><option value="Nursery / LKG / UKG">Nursery / LKG / UKG</option><option value="Primary (Classes I–V)">Primary (Classes I–V)</option><option value="Upper Primary (Classes VI–VII)">Upper Primary (Classes VI–VII)</option><option value="High School (Classes VIII–X)">High School (Classes VIII–X)</option></select><span class="field-error" th:errors="*{gradeApplying}"></span></label>
+                <label>Parent / guardian name<input th:field="*{parentName}" autocomplete="name" required><span class="field-error" th:errors="*{parentName}"></span></label>
+                <label>Mobile number<input th:field="*{mobileNumber}" type="tel" inputmode="numeric" autocomplete="tel" placeholder="10-digit Indian mobile" pattern="[6-9][0-9]{9}" maxlength="10" required><span class="field-error" th:errors="*{mobileNumber}"></span></label>
+                <label>Message for the school <span class="optional-label">OPTIONAL</span><textarea th:field="*{message}" rows="4" maxlength="1000"></textarea><span class="field-error" th:errors="*{message}"></span></label>
+                <button class="button button-gold" type="submit">Send enquiry <span>↗</span></button>
+            </form>
+
+            <hr class="my-4">
+            <div class="form-heading"><span>TRACK YOUR ENQUIRY</span></div>
+            <p class="text-muted small">Use the reference code and mobile number submitted with the enquiry.</p>
+            <p class="alert alert-danger py-2" role="alert" th:if="${trackingError}" th:text="${trackingError}"></p>
+            <div class="alert alert-success py-3" th:if="${trackedEnquiry}">
+                <strong th:text="${trackedEnquiry.studentName}">Student name</strong>
+                <span class="d-block">Applied for: <span th:text="${trackedEnquiry.gradeApplying}"></span></span>
+                <span class="d-block">Status: <strong th:text="${trackedEnquiry.status}">NEW</strong></span>
+            </div>
+            <form th:action="@{/admissions/track}" th:object="${admissionTrackingForm}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <label>Reference code<input th:field="*{referenceCode}" placeholder="ADM-XXXXXXXX" maxlength="16" required><span class="field-error" th:errors="*{referenceCode}"></span></label>
+                <label>Mobile number<input th:field="*{mobileNumber}" type="tel" inputmode="numeric" placeholder="10-digit Indian mobile" pattern="[6-9][0-9]{9}" maxlength="10" required><span class="field-error" th:errors="*{mobileNumber}"></span></label>
+                <button class="button button-gold" type="submit">Check status <span>→</span></button>
+            </form>
+        </section></div></section>
 </main></body></html>

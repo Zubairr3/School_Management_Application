@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import in.brillianceschool.portal.model.UserRole;
+import in.brillianceschool.portal.repository.AdmissionEnquiryRepository;
 import in.brillianceschool.portal.repository.AnnouncementRepository;
 import in.brillianceschool.portal.repository.GalleryImageRepository;
 import in.brillianceschool.portal.repository.SchoolEventRepository;
@@ -47,6 +48,7 @@ class SchoolPortalIntegrationTest {
 
     @Autowired private MockMvc mockMvc;
     @Autowired private UserRepository users;
+    @Autowired private AdmissionEnquiryRepository admissions;
     @Autowired private StudentRecordRepository students;
     @Autowired private AnnouncementRepository announcements;
     @Autowired private GalleryImageRepository gallery;
@@ -139,7 +141,20 @@ class SchoolPortalIntegrationTest {
                         .param("gradeApplying", "Primary")
                         .param("parentName", "Ravi Reddy")
                         .param("mobileNumber", "9876543213"))
-                .andExpect(status().is3xxRedirection());
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admissions"));
+
+        var trackedEnquiry = admissions.findAllByOrderBySubmittedAtDesc().stream()
+                .filter(enquiry -> "Maya Reddy".equals(enquiry.getStudentName()))
+                .findFirst()
+                .orElseThrow();
+        Assertions.assertNotNull(trackedEnquiry.getReferenceCode());
+
+        mockMvc.perform(post("/admissions/track").with(csrf())
+                        .param("referenceCode", trackedEnquiry.getReferenceCode())
+                        .param("mobileNumber", "9876543213"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/admissions"));
 
         mockMvc.perform(post("/admin/announcements").with(user("principal-test").roles("ADMIN")).with(csrf())
                         .param("title", "Integration Test Circular")

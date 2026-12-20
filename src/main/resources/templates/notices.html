@@ -20,8 +20,14 @@
                th:text="${cat}">CIRCULAR</a>
         </div>
 
+        <div class="mb-4">
+            <label class="form-label fw-semibold" for="notice-search">Search notices</label>
+            <input id="notice-search" class="form-control" type="search"
+                   placeholder="Search by title or category" data-notice-search>
+        </div>
+
         <div class="row g-4">
-            <div class="col-12" th:each="notice : ${notices}">
+            <div class="col-12" th:each="notice : ${notices}" data-notice-card>
                 <article class="card shadow-sm border-0 p-4">
                     <div class="d-flex flex-wrap justify-content-between align-items-center mb-2">
                         <span class="badge bg-primary" th:text="${notice.category}">CIRCULAR</span>

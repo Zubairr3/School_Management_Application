@@ -5,16 +5,24 @@
     const dots = [...carousel.querySelectorAll('[data-dot]')];
     let current = 0;
     let timer = null;
+
     const show = (index) => {
       current = (index + slides.length) % slides.length;
-      slides.forEach((slide, i) => slide.classList.toggle('is-active', i === current));
-      dots.forEach((dot, i) => {
-        dot.classList.toggle('active', i === current);
-        dot.setAttribute('aria-current', i === current ? 'true' : 'false');
+      slides.forEach((slide, slideIndex) => slide.classList.toggle('is-active', slideIndex === current));
+      dots.forEach((dot, dotIndex) => {
+        dot.classList.toggle('active', dotIndex === current);
+        dot.setAttribute('aria-current', dotIndex === current ? 'true' : 'false');
       });
     };
-    const stop = () => { if (timer) window.clearInterval(timer); timer = null; };
-    const start = () => { stop(); timer = window.setInterval(() => show(current + 1), 6000); };
+    const stop = () => {
+      if (timer) window.clearInterval(timer);
+      timer = null;
+    };
+    const start = () => {
+      stop();
+      timer = window.setInterval(() => show(current + 1), 6000);
+    };
+
     carousel.querySelector('[data-prev]')?.addEventListener('click', () => { show(current - 1); start(); });
     carousel.querySelector('[data-next]')?.addEventListener('click', () => { show(current + 1); start(); });
     dots.forEach((dot, index) => dot.addEventListener('click', () => { show(index); start(); }));
@@ -25,18 +33,46 @@
     start();
   }
 
-  const menuButton = document.querySelector('.mobile-nav-toggle');
-  const navigation = document.querySelector('#primary-navigation');
-  menuButton?.addEventListener('click', () => {
-    const open = menuButton.getAttribute('aria-expanded') !== 'true';
-    menuButton.setAttribute('aria-expanded', String(open));
-    navigation?.classList.toggle('is-open', open);
+  document.querySelectorAll('input[type="tel"][pattern]').forEach((input) => {
+    input.addEventListener('input', () => {
+      input.value = input.value.replace(/\D/g, '').slice(0, 10);
+      input.setCustomValidity(input.validity.patternMismatch
+        ? 'Enter a valid 10-digit Indian mobile number.'
+        : '');
+    });
   });
 
-  document.querySelectorAll('form').forEach((form) => {
-    form.querySelectorAll('input[pattern], input[type="tel"]').forEach((input) => {
-      input.addEventListener('input', () => {
-        input.setCustomValidity(input.validity.patternMismatch ? 'Enter a valid 10-digit Indian mobile number.' : '');
+  const trackingCode = document.querySelector('[data-tracking-code]');
+  const copyTrackingButton = document.querySelector('[data-copy-tracking-code]');
+  copyTrackingButton?.addEventListener('click', async () => {
+    if (!trackingCode) return;
+    const code = trackingCode.textContent.trim();
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(code);
+      } else {
+        const temporaryInput = document.createElement('textarea');
+        temporaryInput.value = code;
+        temporaryInput.setAttribute('readonly', '');
+        temporaryInput.style.position = 'fixed';
+        temporaryInput.style.opacity = '0';
+        document.body.appendChild(temporaryInput);
+        temporaryInput.select();
+        document.execCommand('copy');
+        temporaryInput.remove();
+      }
+      copyTrackingButton.textContent = 'Copied';
+    } catch (_error) {
+      copyTrackingButton.textContent = 'Copy unavailable';
+    }
+  });
+
+  document.querySelectorAll('[data-notice-search]').forEach((search) => {
+    const cards = [...document.querySelectorAll('[data-notice-card]')];
+    search.addEventListener('input', () => {
+      const query = search.value.trim().toLowerCase();
+      cards.forEach((card) => {
+        card.hidden = query !== '' && !card.textContent.toLowerCase().includes(query);
       });
     });
   });

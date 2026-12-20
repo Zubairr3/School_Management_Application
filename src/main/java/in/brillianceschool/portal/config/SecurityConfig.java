@@ -89,7 +89,7 @@ public class SecurityConfig {
         http
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(
-                    "/", "/about", "/academics", "/admissions", "/admissions/apply",
+                    "/", "/about", "/academics", "/admissions", "/admissions/apply", "/admissions/track",
                     "/notices", "/gallery", "/calendar", "/events",
                     "/contact", "/contact/submit", "/contact/send",
                     "/login", "/error", "/css/**", "/js/**", "/images/**", "/uploads/**"

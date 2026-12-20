@@ -545,7 +545,23 @@ public class SchoolManagementService {
 
     @Transactional
     public AdmissionEnquiry submitAdmission(AdmissionEnquiry enquiry) {
+        if (enquiry.getReferenceCode() == null || enquiry.getReferenceCode().isBlank()) {
+            String suffix;
+            do {
+                suffix = UUID.randomUUID().toString().replace("-", "").substring(0, 8).toUpperCase(Locale.ROOT);
+            } while (enquiryRepository.findForTracking("ADM-" + suffix, enquiry.getMobileNumber()).isPresent());
+            enquiry.setReferenceCode("ADM-" + suffix);
+        }
         return enquiryRepository.save(enquiry);
+    }
+
+    @Transactional(readOnly = true)
+    public java.util.Optional<AdmissionEnquiry> trackAdmission(String referenceCode, String mobileNumber) {
+        if (referenceCode == null || referenceCode.isBlank() || mobileNumber == null || mobileNumber.isBlank()) {
+            return java.util.Optional.empty();
+        }
+        return enquiryRepository.findForTracking(referenceCode.trim().toUpperCase(Locale.ROOT),
+                mobileNumber.trim());
     }
 
     @Transactional

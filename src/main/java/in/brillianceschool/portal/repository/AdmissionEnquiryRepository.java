@@ -22,4 +22,9 @@ public interface AdmissionEnquiryRepository extends JpaRepository<AdmissionEnqui
 
     @Query("SELECT COUNT(e) FROM AdmissionEnquiry e WHERE e.status = :status")
     long countByStatus(@Param("status") EnquiryStatus status);
+
+    @Query("SELECT e FROM AdmissionEnquiry e WHERE LOWER(e.referenceCode) = LOWER(:referenceCode) AND e.mobileNumber = :mobileNumber")
+    java.util.Optional<AdmissionEnquiry> findForTracking(
+            @Param("referenceCode") String referenceCode,
+            @Param("mobileNumber") String mobileNumber);
 }

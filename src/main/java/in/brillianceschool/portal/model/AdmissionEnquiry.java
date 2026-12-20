@@ -14,6 +14,8 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDateTime;
+import java.util.Locale;
+import java.util.UUID;
 
 @Entity
 @Table(name = "admission_enquiries")
@@ -65,6 +67,10 @@ public class AdmissionEnquiry {
     @Column(name = "submitted_at", updatable = false)
     private LocalDateTime submittedAt = LocalDateTime.now();
 
+    @Size(max = 16)
+    @Column(name = "reference_code", length = 16, unique = true)
+    private String referenceCode;
+
     public AdmissionEnquiry() {
     }
 
@@ -75,6 +81,9 @@ public class AdmissionEnquiry {
         }
         if (submittedAt == null) {
             submittedAt = LocalDateTime.now();
+        }
+        if (referenceCode == null || referenceCode.isBlank()) {
+            referenceCode = "ADM-" + UUID.randomUUID().toString().replace("-", "").substring(0, 8).toUpperCase(Locale.ROOT);
         }
     }
 
@@ -196,5 +205,13 @@ public class AdmissionEnquiry {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.submittedAt = createdAt != null ? createdAt : LocalDateTime.now();
+    }
+
+    public String getReferenceCode() {
+        return referenceCode;
+    }
+
+    public void setReferenceCode(String referenceCode) {
+        this.referenceCode = referenceCode;
     }
 }
