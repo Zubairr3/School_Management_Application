@@ -1,6 +1,6 @@
 # Brilliance School Portal (v2.2)
 
-A Thymeleaf multi-page school website and management portal for **BRILLIANCE ENGLISH MEDIUM HIGH SCHOOL**, Degree College Road, Penukonda. Built with Java 21, Spring Boot 3.3.13, Spring Security 6, Spring Data JPA / Hibernate 6, Jakarta Bean Validation, and PostgreSQL 16.
+A Thymeleaf multi-page school website and management portal for School . Built with Java 21, Spring Boot 3.3.13, Spring Security 6, Spring Data JPA / Hibernate 6, Jakarta Bean Validation, and PostgreSQL 16.
 
 ## Architectural Audit & Features Delivered (v2.2 Changelog)
 
